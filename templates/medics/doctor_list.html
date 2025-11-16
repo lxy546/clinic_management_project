@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ title }}</h2>
+    {% if perms.medics.add_doctor %}<a href="{% url 'medics:doctor_create' %}" class="btn btn-success">添加医生</a>{% endif %}
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">{{ form.search_query }}</div>
+            <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">搜索</button></div>
+        </form>
+    </div>
+</div>
+<div class="row">
+    {% for doctor in doctors %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ doctor.full_name }}</h5>
+                    <p class="card-text"><strong>专科:</strong> {{ doctor.specialization }}<br><strong>工作年限:</strong> {{ doctor.experience_years }}年<br><strong>状态:</strong> {% if doctor.is_available %}<span class="badge bg-success">在岗</span>{% else %}<span class="badge bg-secondary">不在岗</span>{% endif %}</p>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'medics:doctor_detail' doctor.pk %}" class="btn btn-info btn-sm">详情</a>
+                        {% if perms.medics.change_doctor or request.user.doctor.pk == doctor.pk %}<a href="{% url 'medics:doctor_update' doctor.pk %}" class="btn btn-warning btn-sm">编辑</a>{% endif %}
+                        {% if perms.medics.delete_doctor %}<a href="{% url 'medics:doctor_delete' doctor.pk %}" class="btn btn-danger btn-sm">删除</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="alert alert-info">没有找到医生记录。</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

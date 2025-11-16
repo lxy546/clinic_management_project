@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4>{{ doctor.full_name }}</h4>
+        <div>
+            {% if perms.medics.change_doctor or request.user.doctor.pk == doctor.pk %}<a href="{% url 'medics:doctor_update' doctor.pk %}" class="btn btn-warning btn-sm">编辑</a>{% endif %}
+            {% if perms.medics.delete_doctor %}<a href="{% url 'medics:doctor_delete' doctor.pk %}" class="btn btn-danger btn-sm">删除</a>{% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        <p><strong>专科:</strong> {{ doctor.specialization }}</p>
+        <p><strong>工作年限:</strong> {{ doctor.experience_years }}年</p>
+        <p><strong>入职日期:</strong> {{ doctor.hire_date }}</p>
+        <p><strong>状态:</strong> {% if doctor.is_available %}<span class="badge bg-success">在岗</span>{% else %}<span class="badge bg-secondary">不在岗</span>{% endif %}</p>
+        {% if perms.bookings.can_book_appointment %}<a href="{% url 'bookings:appointment_create' doctor.pk %}" class="btn btn-primary">预约此医生</a>{% endif %}
+    </div>
+</div>
+{% endblock %}
